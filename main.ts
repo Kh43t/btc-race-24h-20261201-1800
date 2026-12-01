@@ -250,6 +250,7 @@ class SenjaPullback {
         max_slippage_bps: BUY_SLIP_BPS,
       },
     ];
+  }
 }
 
 // --- protocol driver: one reply per batch, hello and done need none -------
