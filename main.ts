@@ -124,6 +124,11 @@ class SenjaPullback {
     }
   }
 
+  /** Quote units per (qty unit x price unit): 10^(qty+price-quote). */
+  private quoteDivisor(): bigint {
+    return 10n ** BigInt(this.qtyScale + this.priceScale - this.quoteScale);
+  }
+
   private nextId(side: "b" | "s"): string {
     this.orderNo += 1;
     return `sj-${side}${this.orderNo}`;
@@ -168,8 +173,9 @@ class SenjaPullback {
       const take = this.openLeg === "washout" ? WASH_TAKE_BPS : TAKE_BPS;
       const stop = this.openLeg === "washout" ? WASH_STOP_BPS : STOP_BPS;
       const valueTimes = qty * close * BPS;
-      const takeLine = cost * (BPS + BigInt(take));
-      const stopLine = cost * (BPS - BigInt(stop));
+      const scale = this.quoteDivisor();
+      const takeLine = cost * (BPS + BigInt(take)) * scale;
+      const stopLine = cost * (BPS - BigInt(stop)) * scale;
       const heldBars =
         this.entryFillMs > 0
           ? Math.floor((batch.t - this.entryFillMs) / 60000)
